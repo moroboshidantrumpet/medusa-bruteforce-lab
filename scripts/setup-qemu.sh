@@ -28,11 +28,6 @@ MSF_VMDK="${MSF_VMDK:-$LAB_DIR/Metasploitable.vmdk}"   # original extraído do .
 MSF_QCOW="${MSF_QCOW:-$LAB_DIR/metasploitable2.qcow2}" # convertido
 KALI_QCOW="${KALI_QCOW:-$LAB_DIR/kali.qcow2}"          # disco do Kali
 
-# Pasta do host compartilhada com o Kali via 9p (o próprio repo do laboratório),
-# para levar wordlists/scripts à VM sem precisar de rede. Monte dentro do Kali com:
-#   sudo mount -t 9p -o trans=virtio,version=9p2000.L lab /mnt/lab
-SHARE_DIR="${SHARE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-
 # Recursos das VMs
 TARGET_RAM="${TARGET_RAM:-1024}"              # Metasploitable: 512-1024 MB basta
 KALI_RAM="${KALI_RAM:-4096}"
@@ -123,15 +118,11 @@ EOF
   kali)
     [[ -f "$KALI_QCOW" ]] || { echo "[!] $KALI_QCOW não existe (coloque o disco do Kali aqui)." >&2; exit 1; }
     echo "[*] Subindo Kali (atacante) na bridge '$BRIDGE'"
-    echo "    Repo compartilhado (9p, tag 'lab'): $SHARE_DIR"
-    echo "    Dentro do Kali, monte com:"
-    echo "      sudo mkdir -p /mnt/lab && sudo mount -t 9p -o trans=virtio,version=9p2000.L lab /mnt/lab"
     sudo qemu-system-x86_64 \
       -enable-kvm -m "$KALI_RAM" -smp "$KALI_CPUS" \
       -drive file="$KALI_QCOW",format=qcow2 \
       -netdev tap,id=net0,br="$BRIDGE",helper="$BRIDGE_HELPER" \
       -device e1000,netdev=net0,mac=52:54:00:12:34:10 \
-      -virtfs local,path="$SHARE_DIR",mount_tag=lab,security_model=mapped-xattr,id=lab \
       -display gtk -name "Kali (ATACANTE)"
     ;;
 
