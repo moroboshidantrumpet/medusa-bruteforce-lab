@@ -133,7 +133,7 @@ Serviços esperados no Metasploitable 2:
 | 80    | HTTP    | Cenário 2 (DVWA)|
 | 139/445 | SMB   | Cenário 3       |
 
-> 📷 _Salve a saída em `images/nmap.png`._
+> 📷 _Salve a saída em `images/nmap.jpg`._
 
 ---
 
@@ -157,7 +157,7 @@ ftp 192.168.56.20
 # login com a credencial descoberta
 ```
 
-> 📷 _Evidência: `images/ftp-medusa.png`._
+> 📷 _Evidência: `images/ftp-medusa.jpg` (e `images/ftp-medusa-matriz.jpg` com lista de usuários)._
 
 ---
 
@@ -207,7 +207,7 @@ Mantendo o mesmo cookie entre as tentativas e checando a string `Login failed`:
 O script [`scripts/dvwa_bruteforce.sh`](scripts/dvwa_bruteforce.sh) inicia a sessão,
 percorre a wordlist reaproveitando o `PHPSESSID` e para no primeiro sucesso.
 
-> 📷 _Evidência: `images/dvwa-bruteforce.png`._
+> 📷 _Evidência: `images/dvwa-medusa-falso-positivo.jpg`, `images/dvwa-curl-diagnostico.jpg` e `images/dvwa-bruteforce.jpg`._
 
 ---
 
@@ -227,7 +227,7 @@ Em vez de muitas senhas contra um usuário, testamos **uma senha** contra **vár
    - `-U` → lista de usuários
    - `-p` → senha única (spraying)
 
-> 📷 _Evidência: `images/smb-spraying.png`._
+> 📷 _Evidência: `images/smb-spraying.jpg` e enumeração em `images/smb-enum4linux-1.jpg`._
 
 ---
 
