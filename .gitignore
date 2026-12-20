@@ -1,0 +1,8 @@
+# Evidências pesadas / locais
+*.pcap
+*.cap
+*.log
+.DS_Store
+
+# Wordlists grandes (mantenha apenas as de exemplo)
+rockyou.txt
