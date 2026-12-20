@@ -133,7 +133,7 @@ Serviços esperados no Metasploitable 2:
 | 80    | HTTP    | Cenário 2 (DVWA)|
 | 139/445 | SMB   | Cenário 3       |
 
-> 📷 _Salve a saída em `images/nmap.jpg`._
+![Scan nmap -sV do alvo Metasploitable 2](images/nmap.jpg)
 
 ---
 
@@ -157,7 +157,13 @@ ftp 192.168.56.20
 # login com a credencial descoberta
 ```
 
-> 📷 _Evidência: `images/ftp-medusa.jpg` (e `images/ftp-medusa-matriz.jpg` com lista de usuários)._
+**Evidência** — Medusa encontrando `msfadmin:msfadmin` no FTP:
+
+![Medusa FTP encontrando a senha msfadmin](images/ftp-medusa.jpg)
+
+Variação testando uma **lista de usuários × senhas** (`-U wordlists/usuarios.txt`):
+
+![Medusa FTP com lista de usuários e senhas](images/ftp-medusa-matriz.jpg)
 
 ---
 
@@ -174,7 +180,9 @@ Este cenário rendeu as melhores lições do laboratório:
 
 - **Medusa (`-M http`)** → só faz **HTTP Basic auth**, não login por formulário.
   Rodando contra o `login.php`, ele recebe `200 OK` para qualquer requisição e
-  marca a **primeira senha como sucesso** (falso positivo).
+  marca a **primeira senha como sucesso** (falso positivo):
+
+  ![Medusa http marcando a primeira senha como falso positivo](images/dvwa-medusa-falso-positivo.jpg)
 - **Hydra (`http-post-form`)** → sem manter a sessão, a mensagem de falha se perde
   no redirect e ele marca **todas** as senhas como válidas (falso positivo oposto).
   Além disso, o parser do Hydra 9.7 deste ambiente não aceitou as condições `F=`/`S=`
@@ -187,6 +195,8 @@ curl -s -c /tmp/ck "http://192.168.56.20/dvwa/login.php" -o /dev/null
 # senha errada → corpo contém:  <div class="message">Login failed</div>
 # senha certa  → redireciona para index.php: "<title>... :: Welcome</title>"
 ```
+
+![Diagnóstico com curl: Login failed na senha errada vs página Welcome na certa](images/dvwa-curl-diagnostico.jpg)
 
 **Descoberta-chave:** o nível `security=low` **não afeta o `login.php`** — ele só muda as
 páginas de vulnerabilidade internas. O que o ataque precisa é apenas de uma **sessão
@@ -207,7 +217,9 @@ Mantendo o mesmo cookie entre as tentativas e checando a string `Login failed`:
 O script [`scripts/dvwa_bruteforce.sh`](scripts/dvwa_bruteforce.sh) inicia a sessão,
 percorre a wordlist reaproveitando o `PHPSESSID` e para no primeiro sucesso.
 
-> 📷 _Evidência: `images/dvwa-medusa-falso-positivo.jpg`, `images/dvwa-curl-diagnostico.jpg` e `images/dvwa-bruteforce.jpg`._
+**Evidência** — script encontrando `admin:password`:
+
+![dvwa_bruteforce.sh encontrando admin:password](images/dvwa-bruteforce.jpg)
 
 ---
 
@@ -227,7 +239,13 @@ Em vez de muitas senhas contra um usuário, testamos **uma senha** contra **vár
    - `-U` → lista de usuários
    - `-p` → senha única (spraying)
 
-> 📷 _Evidência: `images/smb-spraying.jpg` e enumeração em `images/smb-enum4linux-1.jpg`._
+**Evidência** — enumeração de usuários com `enum4linux`:
+
+![Enumeração de usuários SMB com enum4linux](images/smb-enum4linux-1.jpg)
+
+Password spraying com Medusa (`-M smbnt`, uma senha para vários usuários):
+
+![Password spraying SMB com Medusa](images/smb-spraying.jpg)
 
 ---
 
